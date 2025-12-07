@@ -1,0 +1,7 @@
+{
+  "vnp_TmnCode":"5U4CK2ND",
+  "vnp_HashSecret":"4JJJY9B1NCH18ZCG0A9VL9FRFIAY28JL",
+  "vnp_Url":"https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+  "vnp_Api":"https://sandbox.vnpayment.vn/merchant_webapi/api/transaction",
+  "vnp_ReturnUrl": "http://localhost:8080/payment/api/vnpay_return"
+}
