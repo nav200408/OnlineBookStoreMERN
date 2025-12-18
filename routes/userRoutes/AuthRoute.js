@@ -72,4 +72,8 @@ router.post("/register",upload.single("file"), async (req,res)=>{
 }
 })
 
+router.get("/test",(req,res)=>{
+  
+})
+
 module.exports=router;
