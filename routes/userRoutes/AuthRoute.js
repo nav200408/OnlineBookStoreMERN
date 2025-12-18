@@ -4,6 +4,10 @@ const User = require("../../models/User.js");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const upload = require("../../config/multer.js")
+const RefreshToken = require("../../models/RefeshToken.js")
+const authMiddleware = require("../../middleware/Authentication.js");
+const checkRole = require("../../middleware/Authorization.js");
+require("dotenv").config();
 router.post('/login',async (req, res)=>{
     try{
          const {username, password} = req.body;
@@ -27,14 +31,16 @@ router.post('/login',async (req, res)=>{
             id: user._id,
             role: user.userRole
          }
-          const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: 7200000 });
-    if (!token) {
+          const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "15m" });
+          const refreshToken = jwt.sign(payload,process.env.JWT_SECRET,{expiresIn:"1d"})
+    if (!token||!refreshToken) {
       throw new Error();
     }
-
+    RefreshToken.insertOne({userId:user._id, RefreshToken:refreshToken});
     res.status(200).json({
       success: true,
       token: token,
+      refreshToken: refreshToken,
       user: {
         id: user.id,
         firstName: user.firstName,
@@ -72,4 +78,48 @@ router.post("/register",upload.single("file"), async (req,res)=>{
 }
 })
 
+router.get("/logout",authMiddleware,checkRole(["ADMIN","USER"]),async (req,res)=>{
+  try{
+  let userId = req.user.id;
+  await RefreshToken.deleteMany({userId:userId});
+  }catch(err){
+    res.status(500).json(err.message);
+  }
+
+});
+
+router.post("/revoke-token",authMiddleware,checkRole(["ADMIN"]), async (req,res)=>{
+  let refreshToken = req.body.refreshToken;
+  let token = RefreshToken.find({RefreshToken:refreshToken});
+  if(token){
+    await RefreshToken.deleteOne({RefreshToken:refreshToken});
+    res.status(200).json("revoke-token successfully");
+    return
+  }
+  else{
+    res.status(200).json("can't not find refresh token")
+  }
+})
+
+router.post("/refresh-token", async (req,res)=>{
+  let refreshToken = req.body.refreshToken;
+  let token = await RefreshToken.find({RefreshToken:refreshToken});
+  const verified = jwt.verify(refreshToken, process.env.JWT_SECRET);
+  let userId = verified.id;
+  let role= verified.role;
+  if(token){
+    const payload = {
+            id:userId,
+            role: role
+         }
+    let newAccessToken = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "15m" })
+    res.status(200).json({
+      newAccessToken:newAccessToken
+    });
+    return
+  }
+  else{
+    res.status(400).json("can't not find refresh token");
+  }
+})
 module.exports=router;
