@@ -14,6 +14,7 @@ const orderRouter = require("./routes/userRoutes/OrderRoute.js");
 const manageBookRouter = require("./routes/adminRoutes/ManageBooksRoute.js");
 const userRouter = require("./routes/userRoutes/UserRoute.js");
 const manageOrderRoute = require("./routes/adminRoutes/ManageOrderRoute.js");
+const manageUserRoute = require("./routes/adminRoutes/ManageUsersRoute.js")
 // const initializedDataForTest = require("./utils/VectorInitializing.js")
 require("dotenv").config();
 app.use(cors());
@@ -33,5 +34,6 @@ app.use("/order/api",orderRouter);
 app.use("/manage-book/api",manageBookRouter);
 app.use("/user/api",userRouter);
 app.use("/manage-order/api",manageOrderRoute);
+app.use("/manage-user/api",manageUserRoute);
 app.listen(8080);
 
